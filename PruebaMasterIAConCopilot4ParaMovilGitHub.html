@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Quiz de Banderas del Mundo</title>
+
+https://cdn.tailwindcss.com
+
+<style>
+.option-btn{
+    transition:all .2s ease;
+}
+
+.option-btn:hover{
+    transform:translateY(-2px);
+}
+
+.card{
+    box-shadow:0 10px 25px rgba(0,0,0,.08);
+}
+
+.flag-image{
+    width:100%;
+    max-width:450px;
+    height:auto;
+    border-radius:12px;
+}
+</style>
+
+</head>
+
+<body class="bg-white min-h-screen">
+
+<div class="max-w-5xl mx-auto p-4 md:p-8">
+
+    <div class="text-center mb-8">
+
+        <h1 class="text-4xl md:text-5xl font-bold text-blue-600">
+            🌍 Quiz de Banderas
+        </h1>
+
+        <p class="text-gray-600 mt-2">
+            Aprende las banderas del mundo jugando
+        </p>
+
+    </div>
+
+    <div class="grid grid-cols-3 gap-3 mb-6">
+
+        <div class="bg-green-100 rounded-2xl p-4 text-center">
+            <div id="correct" class="text-3xl font-bold text-green-700">
+                0
+            </div>
+            <div class="text-sm">Aciertos</div>
+        </div>
+
+        <div class="bg-red-100 rounded-2xl p-4 text-center">
+            <div id="wrong" class="text-3xl font-bold text-red-700">
+                0
+            </div>
+            <div class="text-sm">Fallos</div>
+        </div>
+
+        <div class="bg-blue-100 rounded-2xl p-4 text-center">
+            <div id="attempts" class="text-3xl font-bold text-blue-700">
+                0
+            </div>
+            <div class="text-sm">Preguntas</div>
+        </div>
+
+    </div>
+
+    <div class="bg-white rounded-3xl p-6 card">
+
+        <div class="flex justify-center mb-8">
+
+            <img
+                id="flag"
+                class="flag-image border border-gray-200 shadow"
+                alt="Bandera">
+
+        </div>
+
+        <div id="options"
+             class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        </div>
+
+        <div id="message"
+             class="text-center mt-6 text-xl font-bold min-h-[40px]">
+        </div>
+
+        <div class="text-center mt-6">
+
+            <button
+                id="nextBtn"
+                class="hidden bg-blue-500 hover:bg-blue-600 text-white px-6 py-3 rounded-xl font-bold">
+                Siguiente →
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+
+const countries = [
+
+{name:"España",flag:"https://upload.wikimedia.org/wikipedia/en/9/9a/Flag_of_Spain.svg"},
+{name:"Portugal",flag:"https://upload.wikimedia.org/wikipedia/commons/5/5c/Flag_of_Portugal.svg"},
+{name:"Francia",flag:"https://upload.wikimedia.org/wikipedia/en/c/c3/Flag_of_France.svg"},
+{name:"Italia",flag:"https://upload.wikimedia.org/wikipedia/en/0/03/Flag_of_Italy.svg"},
+{name:"Alemania",flag:"https://upload.wikimedia.org/wikipedia/en/b/ba/Flag_of_Germany.svg"},
+{name:"Reino Unido",flag:"https://upload.wikimedia.org/wikipedia/en/a/ae/Flag_of_the_United_Kingdom.svg"},
+{name:"Irlanda",flag:"https://upload.wikimedia.org/wikipedia/commons/4/45/Flag_of_Ireland.svg"},
+{name:"Países Bajos",flag:"https://upload.wikimedia.org/wikipedia/commons/2/20/Flag_of_the_Netherlands.svg"},
+{name:"Bélgica",flag:"https://upload.wikimedia.org/wikipedia/commons/6/65/Flag_of_Belgium.svg"},
+{name:"Suiza",flag:"https://upload.wikimedia.org/wikipedia/commons/f/f3/Flag_of_Switzerland.svg"},
+{name:"Austria",flag:"https://upload.wikimedia.org/wikipedia/commons/4/41/Flag_of_Austria.svg"},
+{name:"Grecia",flag:"https://upload.wikimedia.org/wikipedia/commons/5/5c/Flag_of_Greece.svg"},
+{name:"Noruega",flag:"https://upload.wikimedia.org/wikipedia/commons/d/d9/Flag_of_Norway.svg"},
+{name:"Suecia",flag:"https://upload.wikimedia.org/wikipedia/en/4/4c/Flag_of_Sweden.svg"},
+{name:"Finlandia",flag:"https://upload.wikimedia.org/wikipedia/commons/b/bc/Flag_of_Finland.svg"},
+{name:"Dinamarca",flag:"https://upload.wikimedia.org/wikipedia/commons/9/9c/Flag_of_Denmark.svg"},
+{name:"Polonia",flag:"https://upload.wikimedia.org/wikipedia/en/1/12/Flag_of_Poland.svg"},
+{name:"Ucrania",flag:"https://upload.wikimedia.org/wikipedia/commons/4/49/Flag_of_Ukraine.svg"},
+{name:"Rumanía",flag:"https://upload.wikimedia.org/wikipedia/commons/7/73/Flag_of_Romania.svg"},
+{name:"Hungría",flag:"https://upload.wikimedia.org/wikipedia/commons/c/c1/Flag_of_Hungary.svg"},
+
+{name:"Estados Unidos",flag:"https://upload.wikimedia.org/wikipedia/en/a/a4/Flag_of_the_United_States.svg"},
+{name:"Canadá",flag:"https://upload.wikimedia.org/wikipedia/commons/c/cf/Flag_of_Canada.svg"},
+{name:"México",flag:"https://upload.wikimedia.org/wikipedia/commons/f/fc/Flag_of_Mexico.svg"},
+{name:"Brasil",flag:"https://upload.wikimedia.org/wikipedia/en/0/05/Flag_of_Brazil.svg"},
+{name:"Argentina",flag:"https://upload.wikimedia.org/wikipedia/commons/1/1a/Flag_of_Argentina.svg"},
+{name:"Chile",flag:"https://upload.wikimedia.org/wikipedia/commons/7/78/Flag_of_Chile.svg"},
+{name:"Colombia",flag:"https://upload.wikimedia.org/wikipedia/commons/2/21/Flag_of_Colombia.svg"},
+{name:"Perú",flag:"https://upload.wikimedia.org/wikipedia/commons/c/cf/Flag_of_Peru.svg"},
+
+{name:"China",flag:"https://upload.wikimedia.org/wikipedia/commons/f/fa/Flag_of_the_People%27s_Republic_of_China.svg"},
+{name:"Japón",flag:"https://upload.wikimedia.org/wikipedia/en/9/9e/Flag_of_Japan.svg"},
+{name:"India",flag:"https://upload.wikimedia.org/wikipedia/en/4/41/Flag_of_India.svg"},
+{name:"Corea del Sur",flag:"https://upload.wikimedia.org/wikipedia/commons/0/09/Flag_of_South_Korea.svg"},
+{name:"Indonesia",flag:"https://upload.wikimedia.org/wikipedia/commons/9/9f/Flag_of_Indonesia.svg"},
+
+{name:"Australia",flag:"https://upload.wikimedia.org/wikipedia/commons/b/b9/Flag_of_Australia.svg"},
+{name:"Nueva Zelanda",flag:"https://upload.wikimedia.org/wikipedia/commons/3/3e/Flag_of_New_Zealand.svg"},
+
+{name:"Marruecos",flag:"https://upload.wikimedia.org/wikipedia/commons/2/2c/Flag_of_Morocco.svg"},
+{name:"Egipto",flag:"https://upload.wikimedia.org/wikipedia/commons/f/fe/Flag_of_Egypt.svg"},
+{name:"Sudáfrica",flag:"https://upload.wikimedia.org/wikipedia/commons/a/af/Flag_of_South_Africa.svg"},
+
+{name:"Arabia Saudí",flag:"https://upload.wikimedia.org/wikipedia/commons/0/0d/Flag_of_Saudi_Arabia.svg"},
+{name:"Turquía",flag:"https://upload.wikimedia.org/wikipedia/commons/b/b4/Flag_of_Turkey.svg"},
+{name:"Israel",flag:"https://upload.wikimedia.org/wikipedia/commons/d/d4/Flag_of_Israel.svg"},
+{name:"Palestina",flag:"https://upload.wikimedia.org/wikipedia/commons/0/00/Flag_of_Palestine.svg"}
+];
+
+let currentCountry=null;
+let correct=0;
+let wrong=0;
+let totalAttempts=0;
+
+const learningData={};
+
+countries.forEach(country=>{
+    learningData[country.name]=0;
+});
+
+const flag=document.getElementById("flag");
+const options=document.getElementById("options");
+const message=document.getElementById("message");
+const nextBtn=document.getElementById("nextBtn");
+
+function randomItem(arr){
+    return arr[Math.floor(Math.random()*arr.length)];
+}
+
+function shuffle(arr){
+    return [...arr].sort(()=>Math.random()-0.5);
+}
+
+function selectCountry(){
+
+    if(totalAttempts < 20){
+        return randomItem(countries);
+    }
+
+    const pool=[];
+
+    countries.forEach(country=>{
+
+        const weight =
+            1 + learningData[country.name];
+
+        for(let i=0;i<weight;i++){
+            pool.push(country);
+        }
+
+    });
+
+    return randomItem(pool);
+}
+
+function loadFlag(country){
+
+    flag.onerror = function(){
+
+        console.log("Error cargando bandera:", country.name);
+
+        const backup =
+            randomItem(countries);
+
+        flag.src = backup.flag;
+    };
+
+    flag.src = country.flag;
+}
+
+function newQuestion(){
+
+    nextBtn.classList.add("hidden");
+    message.innerHTML="";
+
+    currentCountry =
+        selectCountry();
+
+    loadFlag(currentCountry);
+
+    let answers=[currentCountry.name];
+
+    while(answers.length<4){
+
+        const candidate =
+            randomItem(countries).name;
+
+        if(!answers.includes(candidate)){
+            answers.push(candidate);
+        }
+    }
+
+    answers = shuffle(answers);
+
+    options.innerHTML="";
+
+    answers.forEach(answer=>{
+
+        const btn =
+            document.createElement("button");
+
+        btn.className =
+            "option-btn bg-blue-50 hover:bg-blue-100 border border-blue-200 rounded-xl p-4 font-bold";
+
+        btn.textContent = answer;
+
+        btn.onclick = ()=>checkAnswer(answer);
+
+        options.appendChild(btn);
+    });
+}
+
+function checkAnswer(answer){
+
+    totalAttempts++;
+
+    document.getElementById("attempts").textContent =
+        totalAttempts;
+
+    document
+        .querySelectorAll(".option-btn")
+        .forEach(btn=>btn.disabled=true);
+
+    if(answer===currentCountry.name){
+
+        correct++;
+
+        learningData[currentCountry.name] =
+            Math.max(
+                0,
+                learningData[currentCountry.name]-1
+            );
+
+        document.getElementById("correct").textContent =
+            correct;
+
+        message.innerHTML =
+            "🎉 ¡Correcto!";
+
+        message.className =
+            "text-center mt-6 text-xl font-bold text-green-600";
+
+    }else{
+
+        wrong++;
+
+        learningData[currentCountry.name]+=3;
+
+        document.getElementById("wrong").textContent =
+            wrong;
+
+        message.innerHTML =
+            `❌ Incorrecto. La respuesta correcta era <strong>${currentCountry.name}</strong>`;
+
+        message.className =
+            "text-center mt-6 text-xl font-bold text-red-600";
+    }
+
+    nextBtn.classList.remove("hidden");
+}
+
+nextBtn.addEventListener("click",newQuestion);
+
+newQuestion();
+
+</script>
+
+</body>
+</html>
